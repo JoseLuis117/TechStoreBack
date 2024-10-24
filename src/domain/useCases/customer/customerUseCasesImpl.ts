@@ -12,6 +12,7 @@ export class CustomerUseCasesImpl implements CustomerUseCases {
 
     constructor(private prismaRepository: PrismaRepository) { }
 
+
     private jwtService: JwtService = new JwtService();
 
     public async verifyIfUserExist({ email }: { email: string; }): Promise<CustomerEntity | null> {
@@ -99,5 +100,8 @@ export class CustomerUseCasesImpl implements CustomerUseCases {
             return order.id_order_get;
         }
         return null;
+    }
+    public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
+        return await this.prismaRepository.deleteOrder({id_order});
     }
 }

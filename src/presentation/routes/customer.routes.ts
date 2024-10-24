@@ -7,6 +7,7 @@ import { PostgresqlRepositoryImpl } from "../../infraestructure/repository/prism
 import { CustomerLoginValidation, CustomerRegisterValidation } from "../middleware/validation/CustomerValidation";
 import { validateTokenCustomer } from "../middleware/validateTokenCustomer";
 import Stripe from "stripe";
+import { deleteOrderValidate } from "../middleware/validation/DeliveryDriverValidation";
 const prismaRepository = new PostgresqlRepositoryImpl(new PrismaDatasourceImpl());
 const customerService = new CustomerServiceImpl(prismaRepository);
 const customerUseCases = new CustomerUseCasesImpl(prismaRepository);
@@ -26,7 +27,9 @@ export class CustomerRoutes {
         routes.post('/api/createPaymentIntent', validateTokenCustomer, userController.createPaymentIntent);
 
         routes.get('/api/customer/orders', validateTokenCustomer, userController.getOrdersByCustomerId);
-        routes.post('/api/customer/order',validateTokenCustomer, userController.createOrder);
+        routes.post('/api/customer/order', validateTokenCustomer, userController.createOrder);
+
+        routes.delete('/api/customer/order', deleteOrderValidate, validateTokenCustomer, userController.deleteOrder);
         return routes;
     }
 }

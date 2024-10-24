@@ -16,3 +16,6 @@ export const updateDeliveryDriverInOrderValidate = [
     body('delivery_driver_id').notEmpty().isNumeric().withMessage('Delivery driver is required and should be a number'),
     body('id_order').notEmpty().isNumeric().withMessage('Order is required and should be a number'),
 ]
+export const deleteOrderValidate = [
+    body('id_order').notEmpty().isNumeric().withMessage('ID Order is required')
+]

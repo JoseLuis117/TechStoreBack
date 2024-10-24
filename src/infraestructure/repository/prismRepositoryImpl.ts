@@ -13,6 +13,7 @@ import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
 export class PostgresqlRepositoryImpl implements PrismaRepository {
     constructor(private readonly prismaDatasource: PrismaDatasource) { }
 
+
     //------------------Customer--------------
     public async findCustomerByEmail({ email }: { email: string; }): Promise<CustomerEntity | null> {
         return await this.prismaDatasource.findCustomerByEmail({ email });
@@ -92,6 +93,10 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
     public async changeOrderStatus({ id_order_status, id_order }: { id_order_status: number; id_order: number; }): Promise<void> {
         await this.prismaDatasource.changeOrderStatus({id_order_status, id_order})
     }
+    public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
+        return await this.prismaDatasource.deleteOrder({id_order});
+    }
+
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
         return await this.prismaDatasource.createOrderDetails({product_id, order_id, quantity});

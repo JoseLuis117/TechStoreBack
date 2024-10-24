@@ -40,6 +40,7 @@ export abstract class PrismaRepository {
     public abstract createOrder({ delivery_address, total_amount, customer_id }: CreateOrderProps): Promise<OrderEntity>
     public abstract getOrdersByCustomerId({ customer_id }: { customer_id: number }): Promise<Order[]>
     public abstract changeOrderStatus({ id_order_status, id_order }: { id_order_status: number, id_order: number }): Promise<void>
+    public abstract deleteOrder({ id_order }: { id_order: number }): Promise<boolean>
 
     //Order details
     public abstract createOrderDetails({ order_id, product_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null>

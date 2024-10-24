@@ -372,7 +372,14 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
             }
         })
     }
-
+    public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
+        const orderDeleted = await this.prisma.order.delete({
+            where:{
+                id_order
+            }
+        })
+        return orderDeleted?true:false;
+    }
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
         const orderDetail = await this.prisma.orderDetails.create({

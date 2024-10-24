@@ -166,4 +166,12 @@ export class CustomerController {
             next(error);
         }
     }
+    deleteOrder = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const orderDeleted = await this.customerUseCases.deleteOrder({id_order:req.body.id_order});
+            orderDeleted?res.status(200).json({status:200, message:"Order deleted"}):res.status(400).json({status:400,message:"Error deleting the order"})
+        } catch (error) {
+            next(error);
+        }
+    }
 }

@@ -10,4 +10,6 @@ export abstract class CustomerUseCases {
     public abstract LoginCustomer({ email, password }: { email: string, password: string }): Promise<LoginCustomerResponse | string>
     public abstract updateCustomerDetails({ customer_email, delivery_address, first_name, id_customer, last_name, tel_number, username }: CustomerDetails): Promise<CustomerReturnData>
     public abstract createOrder({ createOrderProps, createOrderDetailProps }: { createOrderProps: CreateOrderProps, createOrderDetailProps: OrderDetails[] }):Promise<number | null>
+    public abstract deleteOrder({ id_order }: { id_order: number }): Promise<boolean>
+
 }

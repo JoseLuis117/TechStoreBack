@@ -1,0 +1,100 @@
+import { PrismaDatasource } from "../../domain/datasource/prisma.signature";
+import { CustomerEntity } from "../../domain/entities/customer.entity";
+import { DeliveryDriverEntity } from "../../domain/entities/deliveryDriver.entity";
+import { OrderEntity } from "../../domain/entities/order.entity";
+import { OrderDetailsEntity } from "../../domain/entities/orderDetails.entity";
+import { ProductEntity } from "../../domain/entities/product.entity";
+import { PrismaRepository } from "../../domain/repository/prismaRepository.signature";
+import { CreateDeliveryDriver } from "../../interfaces/deliveryDriver.interface";
+import { DeliveryDriverResponse } from "../../interfaces/DriverResponse.interface";
+import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfaces/Orders.interface";
+import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
+
+export class PostgresqlRepositoryImpl implements PrismaRepository {
+    constructor(private readonly prismaDatasource: PrismaDatasource) { }
+
+    //------------------Customer--------------
+    public async findCustomerByEmail({ email }: { email: string; }): Promise<CustomerEntity | null> {
+        return await this.prismaDatasource.findCustomerByEmail({ email });
+    }
+    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name:string, email: string, password: string }): Promise<CustomerEntity> {
+        return await this.prismaDatasource.registerCustomer({ first_name, last_name, email, password })
+    }
+    public async findCustomerById({ id }: { id: number; }): Promise<CustomerEntity | null> {
+        return await this.prismaDatasource.findCustomerById({ id });
+    }
+
+    public async updateCustomerDetails({ first_name, last_name, username, delivery_address, customer_email, tel_number, id_customer }: CustomerDetails): Promise<CustomerEntity> {
+        return await this.prismaDatasource.updateCustomerDetails({ first_name, customer_email, delivery_address, id_customer, last_name, tel_number, username })
+    }
+
+    //------------------Verify--------------
+    public async verifyAccount({ id }: { id: number; }): Promise<CustomerEntity | null> {
+        return await this.prismaDatasource.verifyAccount({ id });
+    }
+
+    //------------------Tokens--------------
+    public async storeRefreshToken({ user_id, token, expiresAt }: { user_id: number, token: string, expiresAt: Date }): Promise<void> {
+        return await this.prismaDatasource.storeRefreshToken({ user_id, token, expiresAt });
+    }
+
+    public async deleteStoreRefreshTokenByUserId({ user_id }: { user_id: number; }): Promise<void> {
+        await this.prismaDatasource.deleteStoreRefreshTokenByUserId({ user_id });
+    }
+
+    public async existStoredRefreshTokenByUserId({ user_id }: { user_id: number; }): Promise<string | undefined> {
+        return await this.prismaDatasource.existStoredRefreshTokenByUserId({ user_id });
+    }
+
+    //------------------Products--------------
+    public async getAllProducts(): Promise<any[]> {
+        return await this.prismaDatasource.getAllProducts();
+    }
+    public async findProductById({ id_product }: { id_product: number; }): Promise<ProductEntity | null> {
+        return await this.prismaDatasource.findProductById({ id_product });
+    }
+    public async decrementProductQuantity({ id_product, quantity }: { id_product: number; quantity: number; }): Promise<void> {
+        await this.prismaDatasource.decrementProductQuantity({id_product, quantity})
+    }
+
+    //------------------Delivery drivers--------------
+    public async getAllDeliveryDrivers(): Promise<DeliveryDriverResponse[]> {
+        return await this.prismaDatasource.getAllDeliveryDrivers();
+    }
+    public async addDeliveryDriver(deliveryDriverData: CreateDeliveryDriver): Promise<DeliveryDriverEntity> {
+        return await this.prismaDatasource.addDeliveryDriver(deliveryDriverData);
+    }
+    public async verifyIfExistDeliveryDriver({ driver_email }: { driver_email: string; }): Promise<DeliveryDriverEntity | null> {
+        return await this.prismaDatasource.verifyIfExistDeliveryDriver({ driver_email });
+    }
+    public async findDeliveryDriverById({ id_driver }: { id_driver: number; }): Promise<DeliveryDriverEntity | null> {
+        return await this.prismaDatasource.findDeliveryDriverById({ id_driver });
+    }
+    public async verifyDeliveryDriverAccount({ id_driver }: { id_driver: number; }): Promise<DeliveryDriverEntity | null> {
+        return await this.prismaDatasource.verifyDeliveryDriverAccount({ id_driver });
+    }
+    public async getDeliveryDriversByStatus({ status }: { status: number; }): Promise<DeliveryDriverResponse[]> {
+        return await this.prismaDatasource.getDeliveryDriversByStatus({ status })
+    }
+    //------------------Orders--------------
+    public async getAllOrders(): Promise<Order[]> {
+        return await this.prismaDatasource.getAllOrders();
+    }
+    public async updateDeliveryDriverInOrder({ delivery_driver_id, id_order }: { delivery_driver_id: number; id_order: number; }): Promise<boolean> {
+        return await this.prismaDatasource.updateDeliveryDriverInOrder({ delivery_driver_id, id_order })
+    }
+    public async createOrder({ delivery_address, total_amount, customer_id }: CreateOrderProps): Promise<OrderEntity> {
+        return await this.prismaDatasource.createOrder({ customer_id, delivery_address, total_amount })
+    }
+    public async getOrdersByCustomerId({ customer_id }: { customer_id: number; }): Promise<Order[]> {
+        return await this.prismaDatasource.getOrdersByCustomerId({customer_id});
+    }
+    public async changeOrderStatus({ id_order_status, id_order }: { id_order_status: number; id_order: number; }): Promise<void> {
+        await this.prismaDatasource.changeOrderStatus({id_order_status, id_order})
+    }
+    //------------------Order details--------------
+    public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
+        return await this.prismaDatasource.createOrderDetails({product_id, order_id, quantity});
+    }
+    
+}

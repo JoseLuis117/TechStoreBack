@@ -1,0 +1,170 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  token      String // El refresh token generado
+  
+  customerId Int?
+  user       Customer? @relation(fields: [customerId], references: [id_customer])
+
+  driver_id Int?
+  driver    DeliveryDriver? @relation(fields: [driver_id], references: [id_driver])
+
+  expiresAt DateTime // Fecha de expiración del refresh token
+  createdAt DateTime @default(now()) // Fecha de creación del refresh token
+}
+
+model Roles {
+  id_role         Int              @id @default(autoincrement())
+  name            String
+  customer        Customer[]
+  delivery_driver DeliveryDriver[]
+}
+
+// Tabla de clientes
+model Customer {
+  id_customer       Int        @id @default(autoincrement())
+  first_name        String?
+  last_name         String?
+  customer_email    String     @unique
+  delivery_address  String?
+  user_status_id    Int
+  customer_password String
+  tel_number        String?
+  verify            Boolean
+  orders            Order[]
+  userStatus        UserStatus @relation(fields: [user_status_id], references: [id_user_status])
+  created_at        DateTime   @default(now())
+
+
+  role_id Int
+  role    Roles @relation(fields: [role_id], references: [id_role])
+
+  updated_at DateTime @updatedAt
+
+  refreshToken RefreshToken[]
+}
+
+// Tabla de estados de usuario (user status)
+//Available
+//Suspended
+model UserStatus {
+  id_user_status Int        @id @default(autoincrement())
+  name           String
+  customers      Customer[]
+}
+
+// Tabla de órdenes
+model Order {
+  id_order                Int             @id @default(autoincrement())
+  delivery_address        String
+  total_amount            Float
+  customer_id             Int
+  order_status_id         Int
+  delivery_driver_id      Int?
+  estimated_delivery_time DateTime?
+  actual_delivery_time    DateTime?
+  tracking_code           String?
+  customer                Customer        @relation(fields: [customer_id], references: [id_customer], onDelete: Cascade)
+  orderStatus             OrderStatus     @relation(fields: [order_status_id], references: [id_order_status])
+  deliveryDriver          DeliveryDriver? @relation(fields: [delivery_driver_id], references: [id_driver])
+  orderDetails            OrderDetails[]
+  created_at              DateTime        @default(now())
+  updated_at              DateTime        @updatedAt
+}
+
+// Tabla de estado de órdenes (order status)
+model OrderStatus {
+  id_order_status Int     @id @default(autoincrement())
+  name            String
+  orders          Order[]
+}
+
+// Tabla de detalles de órdenes
+model OrderDetails {
+  product_id Int
+  order_id   Int
+  quantity   Int
+  order      Order    @relation(fields: [order_id], references: [id_order], onDelete: Cascade)
+  product    Product  @relation(fields: [product_id], references: [id_product])
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([product_id, order_id])
+}
+
+// Tabla de productos
+model Product {
+  id_product               Int            @id @default(autoincrement())
+  prod_code                String         @unique
+  prod_name                String
+  prod_description         String
+  prod_url_images          String[]
+  prod_price               Float
+  prod_category            String
+  prod_quantity            Int
+  prod_rating              Float?
+  prod_inventory_status_id Int
+  orderDetails             OrderDetails[]
+  productStatus            ProductStatus  @relation(fields: [prod_inventory_status_id], references: [id_product_status])
+  created_at               DateTime       @default(now())
+  updated_at               DateTime       @updatedAt
+
+  
+  stripe_product_id     String?
+}
+
+// Tabla de estado de inventario del producto (product status)
+//INSTOCK
+//LOWSTOCK
+//OUTOFSTOCK
+model ProductStatus {
+  id_product_status Int       @id @default(autoincrement())
+  name              String
+  products          Product[]
+}
+
+// Tabla de repartidores (delivery drivers)
+model DeliveryDriver {
+  id_driver        Int          @id @default(autoincrement())
+  first_name       String?
+  last_name        String?
+  driver_email     String       @unique
+  driver_password  String
+  tel_number       String?
+  driver_status_id Int
+  driverStatus     DriverStatus @relation(fields: [driver_status_id], references: [id_driver_status])
+  orders           Order[]
+  created_at       DateTime     @default(now())
+  updated_at       DateTime     @updatedAt
+
+  role_id      Int
+  role         Roles          @relation(fields: [role_id], references: [id_role])
+
+  refreshToken RefreshToken[]
+}
+
+// Tabla de estado de repartidores (driver status)
+
+//Disponible
+//Entregando
+//Inactivo
+//Suspendido
+model DriverStatus {
+  id_driver_status Int              @id @default(autoincrement())
+  name             String
+  deliveryDrivers  DeliveryDriver[]
+}

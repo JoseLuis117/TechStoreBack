@@ -12,7 +12,6 @@ export class CustomerUseCasesImpl implements CustomerUseCases {
 
     constructor(private prismaRepository: PrismaRepository) { }
 
-
     private jwtService: JwtService = new JwtService();
 
     public async verifyIfUserExist({ email }: { email: string; }): Promise<CustomerEntity | null> {
@@ -25,7 +24,7 @@ export class CustomerUseCasesImpl implements CustomerUseCases {
         return customer ? customer : null;
     }
 
-    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name:string, email: string, password: string }): Promise<CustomerEntity> {
+    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name: string, email: string, password: string }): Promise<CustomerEntity> {
         const storePassowrd = await hash(password, 10);
         return await this.prismaRepository.registerCustomer({ email, password: storePassowrd, first_name, last_name });
     }
@@ -102,6 +101,15 @@ export class CustomerUseCasesImpl implements CustomerUseCases {
         return null;
     }
     public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
-        return await this.prismaRepository.deleteOrder({id_order});
+        return await this.prismaRepository.deleteOrder({ id_order });
+    }
+    public async changePassword({ id_customer, newPassword }: { id_customer: number; newPassword: string; }): Promise<boolean> {
+        newPassword = await hash(newPassword, 10);
+        return await this.prismaRepository.changePassword({ id_customer, newPassword });
+    }
+    public async deleteAccount({ id_customer }: { id_customer: number; }): Promise<boolean> {
+        console.log("Delete account")
+        console.log(id_customer);
+        return await this.prismaRepository.deleteAccount({ id_customer });
     }
 }

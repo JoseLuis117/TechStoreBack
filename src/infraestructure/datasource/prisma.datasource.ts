@@ -9,11 +9,12 @@ import { CreateDeliveryDriver } from "../../interfaces/deliveryDriver.interface"
 import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfaces/Orders.interface";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderDetailsEntity } from "../../domain/entities/orderDetails.entity";
+import { DriverStatusEntity } from "../../domain/entities/driverStatus.entity";
 export class PrismaDatasourceImpl extends PrismaDatasource {
 
     private prisma = new PrismaClient();
     //------------------Customer--------------
-    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name:string, email: string, password: string }): Promise<CustomerEntity> {
+    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name: string, email: string, password: string }): Promise<CustomerEntity> {
 
         const customer = await this.prisma.customer.create({
             data: {
@@ -63,7 +64,25 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
         })
         return new CustomerEntity(updateDetails);
     }
-
+    public async changePassword({ id_customer, newPassword }: { id_customer: number, newPassword: string }): Promise<boolean> {
+        const updatedPassword = await this.prisma.customer.update({
+            where: {
+                id_customer
+            },
+            data: {
+                customer_password: newPassword
+            }
+        })
+        return updatedPassword ? true : false;
+    }
+    public async deleteAccount({ id_customer }: { id_customer: number; }): Promise<boolean> {
+        const customerDeleted = await this.prisma.customer.delete({
+            where: {
+                id_customer
+            }
+        })
+        return customerDeleted ? true : false;
+    }
     //---------------------------------------------------------------------------------//
     public async verifyAccount({ id }: { id: number; }): Promise<CustomerEntity> {
         const customer = await this.prisma.customer.update({
@@ -234,6 +253,12 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
         return new DeliveryDriverEntity(driver);
     }
 
+    //------------------Delivery drivers status--------------
+    public async getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]> {
+        const driverStatus = await this.prisma.driverStatus.findMany();
+        
+        return driverStatus.map(status=> new DriverStatusEntity(status));
+    }
 
 
     //------------------Orders--------------
@@ -364,22 +389,79 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
     }
     public async changeOrderStatus({ id_order_status, id_order }: { id_order_status: number, id_order: number }): Promise<void> {
         await this.prisma.order.update({
-            where:{
+            where: {
                 id_order
             },
-            data:{
-                order_status_id:id_order_status
+            data: {
+                order_status_id: id_order_status
             }
         })
     }
     public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
         const orderDeleted = await this.prisma.order.delete({
-            where:{
+            where: {
                 id_order
             }
         })
-        return orderDeleted?true:false;
+        return orderDeleted ? true : false;
     }
+    public async changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number; estimated_delivery_time: Date; }): Promise<Order | null> {
+        const orderUpdated:Order = await this.prisma.order.update({
+            where: {
+                id_order
+            },
+            data: {
+                estimated_delivery_time
+            },
+            select: {
+                id_order: true,
+                delivery_address: true,
+                total_amount: true,
+                orderStatus: {
+                    select: {
+                        name: true
+                    }
+                },
+                estimated_delivery_time: true,
+                tracking_code: true,
+                customer: {
+                    select: {
+                        id_customer: true,
+                        first_name: true,
+                        last_name: true,
+                        customer_email: true,
+                        delivery_address: true,
+                        tel_number: true
+                    }
+                },
+                orderDetails: {
+                    select: {
+                        product_id: true,
+                        quantity: true,
+                        product: {
+                            select: {
+                                prod_code: true,
+                                prod_name: true,
+                                prod_price: true,
+                                prod_url_images: true
+                            }
+                        }
+                    }
+                },
+                deliveryDriver: {
+                    select: {
+                        first_name: true,
+                        last_name: true,
+                        driver_email: true,
+                        tel_number: true,
+                        id_driver: true
+                    }
+                }
+            }
+        })
+        return orderUpdated ? orderUpdated : null;
+    }
+
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
         const orderDetail = await this.prisma.orderDetails.create({

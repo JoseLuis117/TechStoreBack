@@ -15,6 +15,7 @@ import { AdminUseCasesImpl } from "../../domain/useCases/admin/adminUseCasesImpl
 import { AdminController } from "../controllers/AdminController";
 import { validateRoleAdmin } from "../middleware/validateRoleAdmin";
 import { addDeliveryDriverValidation, updateDeliveryDriverInOrderValidate } from "../middleware/validation/DeliveryDriverValidation";
+import { cancelOrderValidation, updateDeliveryTimeValidation } from "../middleware/validation/AdminValidation";
 const prismaRepository = new PostgresqlRepositoryImpl(new PrismaDatasourceImpl());
 const adminService = new AdminServiceImpl(prismaRepository);
 const adminUseCases = new AdminUseCasesImpl(prismaRepository);
@@ -26,7 +27,11 @@ export class AdminRoutes {
 
         const routes = Router();
         routes.post('/api/admin/delivery-driver', addDeliveryDriverValidation, [validateTokenAdmin, validateRoleAdmin], adminController.addDeliveryDriver)
-        routes.patch('/api/admin/delivery-driver/order',updateDeliveryDriverInOrderValidate, [validateTokenAdmin, validateRoleAdmin], adminController.updateDeliveryDriverInOrder)
+        routes.patch('/api/admin/delivery-driver/order', updateDeliveryDriverInOrderValidate, [validateTokenAdmin, validateRoleAdmin], adminController.updateDeliveryDriverInOrder)
+        routes.patch('/api/admin/order', cancelOrderValidation, [validateTokenAdmin, validateRoleAdmin], adminController.cancelOrder)
+        routes.patch('/api/admin/order/delivery-time', updateDeliveryTimeValidation, [validateTokenAdmin, validateRoleAdmin], adminController.changeDeliveryTimeInOrder)
+
+        routes.get('/api/admin/drivers-status', [validateTokenAdmin, validateRoleAdmin], adminController.getAllDeliveryDriverStatus);
         return routes;
     }
 }

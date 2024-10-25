@@ -1,5 +1,6 @@
 import { EmailService } from "../../../infraestructure/services/emails/email.service";
 import { JwtService } from "../../../infraestructure/services/jwt.service";
+import { DriverStatusEntity } from "../../entities/driverStatus.entity";
 import { PrismaRepository } from "../../repository/prismaRepository.signature";
 import { AdminService } from "./adminService";
 import jwt from 'jsonwebtoken';
@@ -16,5 +17,8 @@ export class AdminServiceImpl implements AdminService{
             subject: 'Confirma tu cuenta',
             username:`${first_name} ${last_name}`
         }, id_driver, "/api/delivery-driver/verify-account")
+    }
+    public async getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]> {
+        return await this.prismaRepository.getAllDeliveryDriverStatus();
     }
 }

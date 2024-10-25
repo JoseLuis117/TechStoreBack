@@ -4,6 +4,7 @@ import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfac
 import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
 import { CustomerEntity } from "../entities/customer.entity";
 import { DeliveryDriverEntity } from "../entities/deliveryDriver.entity";
+import { DriverStatusEntity } from "../entities/driverStatus.entity";
 import { OrderEntity } from "../entities/order.entity";
 import { OrderDetailsEntity } from "../entities/orderDetails.entity";
 import { ProductEntity } from "../entities/product.entity";
@@ -15,6 +16,8 @@ export abstract class PrismaRepository {
     public abstract findCustomerById({ id }: { id: number }): Promise<CustomerEntity | null>
     public abstract verifyAccount({ id }: { id: number }): Promise<CustomerEntity | null>
     public abstract updateCustomerDetails({ first_name, last_name, username, delivery_address, customer_email, tel_number, id_customer }: CustomerDetails): Promise<CustomerEntity>;
+    public abstract changePassword({ id_customer, newPassword }: { id_customer: number, newPassword:string }): Promise<boolean>
+    public abstract deleteAccount({ id_customer }: { id_customer: number }): Promise<boolean>
 
     //Tokens
     public abstract storeRefreshToken({ user_id, token, expiresAt }: { user_id: number, token: string, expiresAt: Date }): Promise<void>
@@ -33,6 +36,9 @@ export abstract class PrismaRepository {
     public abstract verifyDeliveryDriverAccount({ id_driver }: { id_driver: number }): Promise<DeliveryDriverEntity | null>
     public abstract getDeliveryDriversByStatus({ status }: { status: number }): Promise<DeliveryDriverResponse[]>;
 
+    //DeliveryDrivers status
+    public abstract getAllDeliveryDriverStatus():Promise<DriverStatusEntity[]>
+
     //Orders
     public abstract getAllOrders(): Promise<Order[]>;
     public abstract updateDeliveryDriverInOrder({ delivery_driver_id, id_order }: { delivery_driver_id: number, id_order: number }): Promise<boolean>
@@ -41,6 +47,7 @@ export abstract class PrismaRepository {
     public abstract getOrdersByCustomerId({ customer_id }: { customer_id: number }): Promise<Order[]>
     public abstract changeOrderStatus({ id_order_status, id_order }: { id_order_status: number, id_order: number }): Promise<void>
     public abstract deleteOrder({ id_order }: { id_order: number }): Promise<boolean>
+    public abstract changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number, estimated_delivery_time: Date }): Promise<Order | null>
 
     //Order details
     public abstract createOrderDetails({ order_id, product_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null>

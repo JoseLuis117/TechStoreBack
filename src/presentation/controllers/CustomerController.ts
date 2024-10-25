@@ -26,8 +26,8 @@ export class CustomerController {
 
             if (!customerExist) {
                 const newCustomer = await this.customerUseCases.registerCustomer(req.body);
-                const { customer_email, id_customer, first_name, last_name } = req.body;
-                await this.customerService.sendEmailVerification({ email: customer_email, id: id_customer, first_name, last_name });
+                const { email, first_name, last_name } = req.body;
+                await this.customerService.sendEmailVerification({ email, id: newCustomer.id_customer, first_name, last_name });
                 res.status(200).json({ status: 200, message: "We have sent you a verification email" })
                 return;
             }
@@ -51,6 +51,8 @@ export class CustomerController {
         const token = authHeader.replace('Bearer ', '');
         try {
             const verify = await this.customerService.verifyAccount({ token });
+            console.log("Token",token)
+            console.log(verify);
             res.status(200).json({ message: "Account verified" });
         } catch (err) {
             next(err)
@@ -167,11 +169,33 @@ export class CustomerController {
         }
     }
     deleteOrder = async (req: Request, res: Response, next: NextFunction) => {
+        console.log(req.body);
         try {
-            const orderDeleted = await this.customerUseCases.deleteOrder({id_order:req.body.id_order});
-            orderDeleted?res.status(200).json({status:200, message:"Order deleted"}):res.status(400).json({status:400,message:"Error deleting the order"})
+            const orderDeleted = await this.customerUseCases.deleteOrder({ id_order: req.body.id_order });
+            orderDeleted ? res.status(200).json({ status: 200, message: "Order deleted" }) : res.status(400).json({ status: 400, message: "Error deleting the order" })
         } catch (error) {
             next(error);
         }
     }
+    changePassword = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_customer, newPassword } = req.body;
+            const updatePassword = await this.customerUseCases.changePassword({ id_customer, newPassword })
+            updatePassword ?
+                res.status(200).json({ status: 200, message: "Updated password" })
+                : res.status(400).json({ status: 400, message: "Error updating password" });
+        } catch (error) {
+            next(error)
+        }
+    }
+    deleteAccount = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_customer } = req.body;
+            const accountDeleted = await this.customerUseCases.deleteAccount({id_customer});
+            accountDeleted?res.status(200).json({status:200,message:"Account deleted"}):res.status(400).json({status:400,message:"Error deleting account"})
+        } catch (error) {
+            next(error);
+        }
+    }
+
 }

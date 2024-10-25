@@ -16,6 +16,7 @@ export const validateTokenCustomer = async (req: Request, res: Response, next: N
     }
 
     jwt.verify(token, envs.JWT_SECRET_KEY, async (err, user) => {
+
         if (err) {
 
             if (err.name === 'TokenExpiredError') {
@@ -40,7 +41,6 @@ export const validateTokenCustomer = async (req: Request, res: Response, next: N
             res.status(403).json({ message: "Forbidden", status: 403 });
             return;
         }
-
         // Si no hay error, pasamos el control al siguiente middleware
         next();
     });

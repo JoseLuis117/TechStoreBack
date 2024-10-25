@@ -1,6 +1,7 @@
 import { PrismaDatasource } from "../../domain/datasource/prisma.signature";
 import { CustomerEntity } from "../../domain/entities/customer.entity";
 import { DeliveryDriverEntity } from "../../domain/entities/deliveryDriver.entity";
+import { DriverStatusEntity } from "../../domain/entities/driverStatus.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderDetailsEntity } from "../../domain/entities/orderDetails.entity";
 import { ProductEntity } from "../../domain/entities/product.entity";
@@ -13,12 +14,11 @@ import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
 export class PostgresqlRepositoryImpl implements PrismaRepository {
     constructor(private readonly prismaDatasource: PrismaDatasource) { }
 
-
     //------------------Customer--------------
     public async findCustomerByEmail({ email }: { email: string; }): Promise<CustomerEntity | null> {
         return await this.prismaDatasource.findCustomerByEmail({ email });
     }
-    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name:string, email: string, password: string }): Promise<CustomerEntity> {
+    public async registerCustomer({ first_name, last_name, email, password }: { first_name: string, last_name: string, email: string, password: string }): Promise<CustomerEntity> {
         return await this.prismaDatasource.registerCustomer({ first_name, last_name, email, password })
     }
     public async findCustomerById({ id }: { id: number; }): Promise<CustomerEntity | null> {
@@ -29,6 +29,12 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
         return await this.prismaDatasource.updateCustomerDetails({ first_name, customer_email, delivery_address, id_customer, last_name, tel_number, username })
     }
 
+    public async changePassword({ id_customer, newPassword }: { id_customer: number; newPassword: string; }): Promise<boolean> {
+        return await this.prismaDatasource.changePassword({ id_customer, newPassword })
+    }
+    public async deleteAccount({ id_customer }: { id_customer: number; }): Promise<boolean> {
+        return await this.prismaDatasource.deleteAccount({ id_customer });
+    }
     //------------------Verify--------------
     public async verifyAccount({ id }: { id: number; }): Promise<CustomerEntity | null> {
         return await this.prismaDatasource.verifyAccount({ id });
@@ -55,7 +61,7 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
         return await this.prismaDatasource.findProductById({ id_product });
     }
     public async decrementProductQuantity({ id_product, quantity }: { id_product: number; quantity: number; }): Promise<void> {
-        await this.prismaDatasource.decrementProductQuantity({id_product, quantity})
+        await this.prismaDatasource.decrementProductQuantity({ id_product, quantity })
     }
 
     //------------------Delivery drivers--------------
@@ -77,6 +83,12 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
     public async getDeliveryDriversByStatus({ status }: { status: number; }): Promise<DeliveryDriverResponse[]> {
         return await this.prismaDatasource.getDeliveryDriversByStatus({ status })
     }
+
+    //------------------Delivery drivers status--------------
+    public async getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]> {
+        return await this.prismaDatasource.getAllDeliveryDriverStatus();
+    }
+
     //------------------Orders--------------
     public async getAllOrders(): Promise<Order[]> {
         return await this.prismaDatasource.getAllOrders();
@@ -88,18 +100,20 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
         return await this.prismaDatasource.createOrder({ customer_id, delivery_address, total_amount })
     }
     public async getOrdersByCustomerId({ customer_id }: { customer_id: number; }): Promise<Order[]> {
-        return await this.prismaDatasource.getOrdersByCustomerId({customer_id});
+        return await this.prismaDatasource.getOrdersByCustomerId({ customer_id });
     }
     public async changeOrderStatus({ id_order_status, id_order }: { id_order_status: number; id_order: number; }): Promise<void> {
-        await this.prismaDatasource.changeOrderStatus({id_order_status, id_order})
+        await this.prismaDatasource.changeOrderStatus({ id_order_status, id_order })
     }
     public async deleteOrder({ id_order }: { id_order: number; }): Promise<boolean> {
-        return await this.prismaDatasource.deleteOrder({id_order});
+        return await this.prismaDatasource.deleteOrder({ id_order });
     }
-
+    public async changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number, estimated_delivery_time: Date }): Promise<Order | null> {
+        return await this.prismaDatasource.changeEstimatedDeliveryTime({ id_order, estimated_delivery_time });
+    }
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
-        return await this.prismaDatasource.createOrderDetails({product_id, order_id, quantity});
+        return await this.prismaDatasource.createOrderDetails({ product_id, order_id, quantity });
     }
-    
+
 }

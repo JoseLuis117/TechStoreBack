@@ -4,7 +4,7 @@ import { CustomerUseCasesImpl } from "../../domain/useCases/customer/customerUse
 import { CustomerServiceImpl } from "../../domain/services/customer/customerServiceImpl";
 import { PrismaDatasourceImpl } from "../../infraestructure/datasource/prisma.datasource";
 import { PostgresqlRepositoryImpl } from "../../infraestructure/repository/prismRepositoryImpl";
-import { CustomerLoginValidation, CustomerRegisterValidation } from "../middleware/validation/CustomerValidation";
+import { CustomerLoginValidation, CustomerRegisterValidation, deleteCustomerValidation, updateCustomerPasswordValidation } from "../middleware/validation/CustomerValidation";
 import { validateTokenCustomer } from "../middleware/validateTokenCustomer";
 import Stripe from "stripe";
 import { deleteOrderValidate } from "../middleware/validation/DeliveryDriverValidation";
@@ -30,6 +30,9 @@ export class CustomerRoutes {
         routes.post('/api/customer/order', validateTokenCustomer, userController.createOrder);
 
         routes.delete('/api/customer/order', deleteOrderValidate, validateTokenCustomer, userController.deleteOrder);
+        routes.patch('/api/customer', updateCustomerPasswordValidation, validateTokenCustomer, userController.changePassword);
+        routes.delete('/api/customer', deleteCustomerValidation, validateTokenCustomer, userController.deleteAccount);
+
         return routes;
     }
 }

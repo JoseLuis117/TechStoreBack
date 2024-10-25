@@ -3,7 +3,6 @@ import { NextFunction, Request, Response } from "express";
 import { PrismaRepository } from "../../domain/repository/prismaRepository.signature";
 import { AdminUseCases } from "../../domain/useCases/admin/adminUseCases";
 import { AdminService } from "../../domain/services/admin/adminService";
-import { validationResult } from "express-validator";
 
 export class AdminController {
     constructor(private adminUseCases: AdminUseCases,
@@ -39,16 +38,43 @@ export class AdminController {
     }
     updateDeliveryDriverInOrder = async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const {delivery_driver_id, id_order} = req.body;
-            const deliveryDriverUpdated = await this.adminUseCases.updateDeliveryDriverInOrder({delivery_driver_id,id_order});
-            if(deliveryDriverUpdated){
-                await this.adminUseCases.changeOrderStatus({id_order_status:2, id_order})
-                res.status(200).json({status:200, message:"Delivery Driver Updated"})
+            const { delivery_driver_id, id_order } = req.body;
+            const deliveryDriverUpdated = await this.adminUseCases.updateDeliveryDriverInOrder({ delivery_driver_id, id_order });
+            if (deliveryDriverUpdated) {
+                await this.adminUseCases.changeOrderStatus({ id_order_status: 2, id_order })
+                res.status(200).json({ status: 200, message: "Delivery Driver Updated" })
                 return;
             }
 
-            res.status(400).json({status:400, message:"Update error"})
+            res.status(400).json({ status: 400, message: "Update error" })
             return;
+        } catch (error) {
+            next(error);
+        }
+    }
+    cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_order } = req.body;
+            await this.adminUseCases.changeOrderStatus({ id_order, id_order_status: 4 });
+            res.status(200).json({ status: 200, message: "Order canceled" });
+        } catch (error) {
+            next(error);
+        }
+    }
+    changeDeliveryTimeInOrder = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_order, estimated_delivery_time: time } = req.body
+            const estimated_delivery_time = new Date(time);
+            const order = await this.adminUseCases.changeEstimatedDeliveryTimeInOrder({ id_order, estimated_delivery_time });
+            order ? res.status(200).json({ status: 200, order }) : res.status(400).json({ status: 400, message: "Error updating order" })
+        } catch (error) {
+            next(error);
+        }
+    }
+    getAllDeliveryDriverStatus = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const driversStatus = await this.adminService.getAllDeliveryDriverStatus();
+            driversStatus? res.status(200).json({status:200, driverStatus:driversStatus}):res.status(400).json({status:400})
         } catch (error) {
             next(error);
         }

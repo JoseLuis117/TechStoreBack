@@ -3,12 +3,15 @@ import { NextFunction, Request, Response } from "express";
 import { PrismaRepository } from "../../domain/repository/prismaRepository.signature";
 import { DeliveryDriversUseCases } from "../../domain/useCases/deliveryDrivers/deliveryDriversUseCases";
 import { DeliveryDriversService } from "../../domain/services/deliveryDrivers/deliveryDrivers";
+import { JwtService } from "../../infraestructure/services/jwt.service";
+import { compare } from "bcrypt";
 
 export class DeliveryDriversController {
     constructor(private deliveryDriverUseCases: DeliveryDriversUseCases,
         private deliveryDriverService: DeliveryDriversService,
         private prismaRepository: PrismaRepository) {
     }
+    private jwtService: JwtService = new JwtService();
 
     getDeliveryDrivers = async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -40,4 +43,55 @@ export class DeliveryDriversController {
         }
     }
 
+    login = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { email, password } = req.body;
+            const deliveryDriver = await this.prismaRepository.findDeliveryDriverByEmail({ email })
+            if (!deliveryDriver) {
+                res.status(400).json({ status: 200, message: "Email is not registered" })
+                return;
+            }
+            const passwordIsCorrect = await compare(password, deliveryDriver.driver_password);
+            if (!passwordIsCorrect) {
+                res.status(400).json({ status: 400, message: "Incorrect password" })
+                return;
+            }
+
+            const refreshToken = this.jwtService.generateRefreshToken({ user_id: deliveryDriver.id_driver, role_id: deliveryDriver.role.id_role });
+            res.clearCookie('refreshToken');
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true, // Previene el acceso al token desde JavaScript
+                secure: process.env.NODE_ENV === 'production', // Solo usa cookies seguras en producción
+                maxAge: 7 * 60 * 60 * 1000,
+            });
+            const exp = Math.floor(Date.now() / 1000) + (60 * 60)
+            const user_data = {
+                id: deliveryDriver.id_driver,
+                email: deliveryDriver.driver_email,
+                role: deliveryDriver.role.name,
+                exp
+            }
+            const { driver_password, ...rest } = deliveryDriver;
+            const accessToken = this.jwtService.generateAccesToken({ user_data })
+            await this.prismaRepository.deleteStoreRefreshTokenByUserId({ user_id: rest.id_driver });
+            await this.prismaRepository.storeRefreshToken({ user_id: rest.id_driver, token: refreshToken, expiresAt: new Date(exp * 1000) })
+            res.status(200).json({ deliveryDriver: rest, accessToken, message: "Success login", status: 200 });
+        } catch (error) {
+            next(error);
+        }
+    }
+    getOrders = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_driver } = req.query;
+            if(!id_driver){
+                res.status(400).json({status:400,message:"ID Driver is required"})
+                return;
+            }
+            const driverId = parseInt(id_driver as string);
+            const orders = await this.deliveryDriverService.getOrdersByIdDriver({id_driver:driverId})
+            res.status(200).json({orders, status:200});
+        } catch (error) {
+            next(error);
+        }
+    }
 }

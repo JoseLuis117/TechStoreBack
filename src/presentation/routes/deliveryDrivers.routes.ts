@@ -7,6 +7,8 @@ import { DeliveryDriversController } from "../controllers/DeliveryDriversControl
 import { validateTokenAdmin } from "../middleware/validateTokenAdmin";
 import { validateRoleAdmin } from "../middleware/validateRoleAdmin";
 import { deliveryDriversByStatusValidate } from "../middleware/validation/DeliveryDriverValidation";
+import { validateTokenCustomer } from "../middleware/validateTokenCustomer";
+import { validateRolDriver } from "../middleware/validateRoleDriver";
 const prismaRepository = new PostgresqlRepositoryImpl(new PrismaDatasourceImpl());
 const deliveryDriversService = new DeliveryDriversServiceImpl(prismaRepository);
 const deliveryDriversUsesCases = new DeliveryDriversUseCasesImpl(prismaRepository);
@@ -19,6 +21,8 @@ export class DeliveryDriversRoutes {
         const routes = Router();
         routes.get('/api/delivery-drivers', [validateTokenAdmin, validateRoleAdmin], deliveryDriversController.getDeliveryDrivers);
         routes.get('/api/delivery-driver/verify-account', deliveryDriversController.verifyAccount)
+        routes.post('/api/delivery-driver/login', deliveryDriversController.login);
+        routes.get('/api/delivery-driver/orders', [validateTokenCustomer, validateRolDriver], deliveryDriversController.getOrders)
         return routes;
     }
 }

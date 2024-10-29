@@ -6,9 +6,9 @@ import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderDetailsEntity } from "../../domain/entities/orderDetails.entity";
 import { ProductEntity } from "../../domain/entities/product.entity";
 import { PrismaRepository } from "../../domain/repository/prismaRepository.signature";
-import { CreateDeliveryDriver } from "../../interfaces/deliveryDriver.interface";
+import { CreateDeliveryDriver, DeliveryDriverLoginResponse } from "../../interfaces/deliveryDriver.interface";
 import { DeliveryDriverResponse } from "../../interfaces/DriverResponse.interface";
-import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfaces/Orders.interface";
+import { CreateOrderDetailsProps, CreateOrderProps, DeliveryDriverOrders, Order } from "../../interfaces/Orders.interface";
 import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
 
 export class PostgresqlRepositoryImpl implements PrismaRepository {
@@ -83,7 +83,15 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
     public async getDeliveryDriversByStatus({ status }: { status: number; }): Promise<DeliveryDriverResponse[]> {
         return await this.prismaDatasource.getDeliveryDriversByStatus({ status })
     }
-
+    public async changeDeliveryDriverStatus({ id_driver, driver_status_id }: { id_driver: number; driver_status_id: number; }): Promise<DeliveryDriverResponse | null> {
+        return await this.prismaDatasource.changeDeliveryDriverStatus({ id_driver, driver_status_id });
+    }
+    public async deleteDeliveryDriver({ id_driver }: { id_driver: number; }): Promise<boolean> {
+        return await this.prismaDatasource.deleteDeliveryDriver({ id_driver })
+    }
+    public async findDeliveryDriverByEmail({ email }: { email: string; }): Promise<DeliveryDriverLoginResponse> {
+        return await this.prismaDatasource.findDeliveryDriverByEmail({ email });
+    }
     //------------------Delivery drivers status--------------
     public async getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]> {
         return await this.prismaDatasource.getAllDeliveryDriverStatus();
@@ -110,6 +118,9 @@ export class PostgresqlRepositoryImpl implements PrismaRepository {
     }
     public async changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number, estimated_delivery_time: Date }): Promise<Order | null> {
         return await this.prismaDatasource.changeEstimatedDeliveryTime({ id_order, estimated_delivery_time });
+    }
+    public async getOrdersByIdDriver({ id_driver }: { id_driver: number; }): Promise<DeliveryDriverOrders[]> {
+        return await this.prismaDatasource.getOrdersByIdDriver({ id_driver });
     }
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {

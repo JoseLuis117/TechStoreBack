@@ -26,7 +26,7 @@ export const validateTokenCustomer = async (req: Request, res: Response, next: N
                 }
 
                 const storedRefreshToken = await prisma.refreshToken.findFirst({ where: { token: refreshToken } });
-
+                
                 if (!storedRefreshToken) {
                     res.status(403).json({ message: "Invalid refresh token", status: 403 });
                     return;

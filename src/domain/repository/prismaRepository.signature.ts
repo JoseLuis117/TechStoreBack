@@ -1,4 +1,4 @@
-import { CreateDeliveryDriver } from "../../interfaces/deliveryDriver.interface";
+import { CreateDeliveryDriver, DeliveryDriverLoginResponse, DeliveryDriverOrders } from "../../interfaces/deliveryDriver.interface";
 import { DeliveryDriverResponse } from "../../interfaces/DriverResponse.interface";
 import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfaces/Orders.interface";
 import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
@@ -35,6 +35,9 @@ export abstract class PrismaRepository {
     public abstract findDeliveryDriverById({ id_driver }: { id_driver: number }): Promise<DeliveryDriverEntity | null>
     public abstract verifyDeliveryDriverAccount({ id_driver }: { id_driver: number }): Promise<DeliveryDriverEntity | null>
     public abstract getDeliveryDriversByStatus({ status }: { status: number }): Promise<DeliveryDriverResponse[]>;
+    public abstract changeDeliveryDriverStatus({ id_driver, driver_status_id }: { id_driver: number; driver_status_id: number; }): Promise<DeliveryDriverResponse | null>
+    public abstract deleteDeliveryDriver({ id_driver }: { id_driver: number }): Promise<boolean>;
+    public abstract findDeliveryDriverByEmail({ email }: { email: string }): Promise<DeliveryDriverLoginResponse>;
 
     //DeliveryDrivers status
     public abstract getAllDeliveryDriverStatus():Promise<DriverStatusEntity[]>
@@ -48,6 +51,7 @@ export abstract class PrismaRepository {
     public abstract changeOrderStatus({ id_order_status, id_order }: { id_order_status: number, id_order: number }): Promise<void>
     public abstract deleteOrder({ id_order }: { id_order: number }): Promise<boolean>
     public abstract changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number, estimated_delivery_time: Date }): Promise<Order | null>
+    public abstract getOrdersByIdDriver({ id_driver }: { id_driver: number }): Promise<DeliveryDriverOrders[]>
 
     //Order details
     public abstract createOrderDetails({ order_id, product_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null>

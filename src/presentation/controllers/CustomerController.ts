@@ -73,6 +73,7 @@ export class CustomerController {
             });
             const { customer, tokens } = customerResponse!;
             const { accessToken } = tokens;
+            
             res.status(200).json({ customer, accessToken, message: "Success login", status: 200 });
         } catch (err) {
             next(err);

@@ -74,7 +74,27 @@ export class AdminController {
     getAllDeliveryDriverStatus = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const driversStatus = await this.adminService.getAllDeliveryDriverStatus();
-            driversStatus? res.status(200).json({status:200, driverStatus:driversStatus}):res.status(400).json({status:400})
+            driversStatus ? res.status(200).json({ status: 200, driverStatus: driversStatus }) : res.status(400).json({ status: 400 })
+        } catch (error) {
+            next(error);
+        }
+    }
+    changeDeliveryDriverStatus = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_driver, driver_status_id } = req.body;
+            const driverStatus = await this.adminUseCases.changeDeliveryDriverStatus({ id_driver, driver_status_id })
+            driverStatus ? res.status(200).json({ status: 200, driverStatus: driverStatus }) : res.status(400).json({ status: 400 });
+        } catch (error) {
+            next(error);
+        }
+    }
+    deleteDeliveryDriver = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_driver } = req.body;
+            const deliveryDriverDeleted = await this.adminUseCases.deleteDeliveryDriver({ id_driver });
+            deliveryDriverDeleted ?
+                res.status(200).json({ message: "Delivery driver deleted", status: 200 })
+                : res.status(400).json({ status: 400, message: "Error deleting delivery driver" })
         } catch (error) {
             next(error);
         }

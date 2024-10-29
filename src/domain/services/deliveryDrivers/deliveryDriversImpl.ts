@@ -1,5 +1,7 @@
 import { JwtService } from "../../../infraestructure/services/jwt.service";
+import { DeliveryDriverOrders } from "../../../interfaces/deliveryDriver.interface";
 import { DeliveryDriverResponse } from "../../../interfaces/DriverResponse.interface";
+import { OrderEntity } from "../../entities/order.entity";
 import { PrismaRepository } from "../../repository/prismaRepository.signature";
 import { DeliveryDriversService } from "./deliveryDrivers";
 import jwt from 'jsonwebtoken';
@@ -23,6 +25,9 @@ export class DeliveryDriversServiceImpl implements DeliveryDriversService {
         return false;
     }
     public async getDeliveryDriversByStatus({ status }: { status: number; }): Promise<DeliveryDriverResponse[]> {
-        return await this.prismaRepository.getDeliveryDriversByStatus({status});
+        return await this.prismaRepository.getDeliveryDriversByStatus({ status });
+    }
+    public async getOrdersByIdDriver({ id_driver }: { id_driver: number; }): Promise<DeliveryDriverOrders[]> {
+        return await this.prismaRepository.getOrdersByIdDriver({ id_driver });
     }
 }

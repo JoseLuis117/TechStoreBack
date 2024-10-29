@@ -5,8 +5,8 @@ import { ProductEntity } from "../../domain/entities/product.entity";
 import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
 import { DeliveryDriverEntity } from "../../domain/entities/deliveryDriver.entity";
 import { DeliveryDriverResponse } from "../../interfaces/DriverResponse.interface";
-import { CreateDeliveryDriver } from "../../interfaces/deliveryDriver.interface";
-import { CreateOrderDetailsProps, CreateOrderProps, Order } from "../../interfaces/Orders.interface";
+import { CreateDeliveryDriver, DeliveryDriverLoginResponse, DeliveryDriverOrders } from "../../interfaces/deliveryDriver.interface";
+import { CreateOrderDetailsProps, CreateOrderProps,  Order } from "../../interfaces/Orders.interface";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderDetailsEntity } from "../../domain/entities/orderDetails.entity";
 import { DriverStatusEntity } from "../../domain/entities/driverStatus.entity";
@@ -252,14 +252,56 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
         })
         return new DeliveryDriverEntity(driver);
     }
-
+    public async deleteDeliveryDriver({ id_driver }: { id_driver: number; }): Promise<boolean> {
+        const deliveryDriver = await this.prisma.deliveryDriver.delete({
+            where: {
+                id_driver
+            }
+        })
+        return deliveryDriver ? true : false;
+    }
+    public async findDeliveryDriverByEmail({ email }: { email: string; }): Promise<DeliveryDriverLoginResponse> {
+        const deliveryDriver = await this.prisma.deliveryDriver.findFirst({
+            where:{
+                driver_email:email
+            },
+            select:{
+                driverStatus:true,
+                role:true,
+                driver_email:true,
+                first_name:true,
+                id_driver:true,
+                last_name:true,
+                tel_number:true,
+                driver_password:true
+            }
+        })
+        return deliveryDriver;
+    }
     //------------------Delivery drivers status--------------
     public async getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]> {
         const driverStatus = await this.prisma.driverStatus.findMany();
-        
-        return driverStatus.map(status=> new DriverStatusEntity(status));
-    }
 
+        return driverStatus.map(status => new DriverStatusEntity(status));
+    }
+    public async changeDeliveryDriverStatus({ id_driver, driver_status_id }: { id_driver: number; driver_status_id: number; }): Promise<DeliveryDriverResponse | null> {
+        const deliveryDriver = await this.prisma.deliveryDriver.update({
+            where: {
+                id_driver
+            },
+            data: {
+                driver_status_id
+            },
+            include: {
+                driverStatus: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
+        })
+        return deliveryDriver ? deliveryDriver : null;
+    }
 
     //------------------Orders--------------
     public async getAllOrders(): Promise<Order[]> {
@@ -406,7 +448,7 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
         return orderDeleted ? true : false;
     }
     public async changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number; estimated_delivery_time: Date; }): Promise<Order | null> {
-        const orderUpdated:Order = await this.prisma.order.update({
+        const orderUpdated: Order = await this.prisma.order.update({
             where: {
                 id_order
             },
@@ -461,7 +503,50 @@ export class PrismaDatasourceImpl extends PrismaDatasource {
         })
         return orderUpdated ? orderUpdated : null;
     }
-
+    public async getOrdersByIdDriver({ id_driver }: { id_driver: number; }): Promise<DeliveryDriverOrders[]> {
+        const orders = await this.prisma.deliveryDriver.findFirst({
+            where:{
+                id_driver
+            },
+            select:{
+                orders:{
+                    select: {
+                        id_order: true,
+                        delivery_address: true,
+                        orderStatus: {
+                            select: {
+                                name: true
+                            }
+                        },
+                        estimated_delivery_time: true,
+                        tracking_code: true,
+                        customer: {
+                            select: {
+                                first_name: true,
+                                last_name: true,
+                                tel_number: true
+                            }
+                        },
+                        orderDetails: {
+                            select: {
+                                quantity: true,
+                                product: {
+                                    select: {
+                                        prod_name: true,
+                                        prod_url_images: true
+                                    }
+                                }
+                            }
+                        },
+                    }
+                }
+            }
+        })
+        if(orders){
+            return orders.orders.map(order=>order);
+        }
+        return [];
+    }
     //------------------Order details--------------
     public async createOrderDetails({ product_id, order_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null> {
         const orderDetail = await this.prisma.orderDetails.create({

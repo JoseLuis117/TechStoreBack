@@ -1,4 +1,5 @@
-import { CreateDeliveryDriver, DeliveryDriverLoginResponse, DeliveryDriverOrders } from "../../interfaces/deliveryDriver.interface";
+import { CreateDeliveryDriver, DeliveryDriver, DeliveryDriverLoginResponse, DeliveryDriverOrders } from "../../interfaces/deliveryDriver.interface";
+import { IDriverDetails } from "../../interfaces/DriverDetails.interface";
 import { DeliveryDriverResponse } from "../../interfaces/DriverResponse.interface";
 import { CreateOrderDetailsProps, CreateOrderProps, Order, OrderDetail } from "../../interfaces/Orders.interface";
 import { CustomerDetails } from "../../interfaces/UpdateDetails.interface";
@@ -7,6 +8,7 @@ import { DeliveryDriverEntity } from "../entities/deliveryDriver.entity";
 import { DriverStatusEntity } from "../entities/driverStatus.entity";
 import { OrderEntity } from "../entities/order.entity";
 import { OrderDetailsEntity } from "../entities/orderDetails.entity";
+import { OrderStatusEntity } from "../entities/orderStatus.entity";
 import { ProductEntity } from "../entities/product.entity";
 
 export abstract class PrismaDatasource {
@@ -39,6 +41,10 @@ export abstract class PrismaDatasource {
     public abstract changeDeliveryDriverStatus({ id_driver, driver_status_id }: { id_driver: number; driver_status_id: number; }): Promise<DeliveryDriverResponse | null>
     public abstract deleteDeliveryDriver({ id_driver }: { id_driver: number }): Promise<boolean>;
     public abstract findDeliveryDriverByEmail({ email }: { email: string }): Promise<DeliveryDriverLoginResponse>;
+    public abstract changePasswordDriver({ id_driver, newPassword }: { id_driver: number, newPassword: string }): Promise<boolean>
+    public abstract deleteAccountDriver({ id_driver }: { id_driver: number }): Promise<boolean>
+    public abstract updateDriverDetails({ first_name, last_name, tel_number, id_driver }: IDriverDetails): Promise<DeliveryDriver>;
+
     //DeliveryDrivers status
     public abstract getAllDeliveryDriverStatus(): Promise<DriverStatusEntity[]>
 
@@ -51,6 +57,9 @@ export abstract class PrismaDatasource {
     public abstract deleteOrder({ id_order }: { id_order: number }): Promise<boolean>
     public abstract changeEstimatedDeliveryTime({ id_order, estimated_delivery_time }: { id_order: number, estimated_delivery_time: Date }): Promise<Order | null>
     public abstract getOrdersByIdDriver({ id_driver }: { id_driver: number }): Promise<DeliveryDriverOrders[]>
+
+    //Orders status
+    public abstract findAllOrderStatus(): Promise<OrderStatusEntity[]>
 
     //Order details
     public abstract createOrderDetails({ order_id, product_id, quantity }: CreateOrderDetailsProps): Promise<OrderDetailsEntity | null>

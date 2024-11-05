@@ -73,8 +73,10 @@ export class DeliveryDriversController {
             }
             const { driver_password, ...rest } = deliveryDriver;
             const accessToken = this.jwtService.generateAccesToken({ user_data })
+
             await this.prismaRepository.deleteStoreRefreshTokenByUserId({ user_id: rest.id_driver });
             await this.prismaRepository.storeRefreshToken({ user_id: rest.id_driver, token: refreshToken, expiresAt: new Date(exp * 1000) })
+
             res.status(200).json({ deliveryDriver: rest, accessToken, message: "Success login", status: 200 });
         } catch (error) {
             next(error);
@@ -83,13 +85,80 @@ export class DeliveryDriversController {
     getOrders = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const { id_driver } = req.query;
-            if(!id_driver){
-                res.status(400).json({status:400,message:"ID Driver is required"})
+            if (!id_driver) {
+                res.status(400).json({ status: 400, message: "ID Driver is required" })
                 return;
             }
             const driverId = parseInt(id_driver as string);
-            const orders = await this.deliveryDriverService.getOrdersByIdDriver({id_driver:driverId})
-            res.status(200).json({orders, status:200});
+            const orders = await this.deliveryDriverService.getOrdersByIdDriver({ id_driver: driverId })
+            res.status(200).json({ orders, status: 200 });
+        } catch (error) {
+            next(error);
+        }
+    }
+    findAllOrderStatus = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const orderStatus = await this.prismaRepository.findAllOrderStatus();
+            res.status(200).json({ orderStatus })
+        } catch (error) {
+            next(error);
+        }
+    }
+    confirmDelivery = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { id_order } = req.body;
+            await this.prismaRepository.changeOrderStatus({ id_order, id_order_status: 3 })
+            res.status(200).json({ status: 200, message: "Status changed" })
+        } catch (error) {
+            next(error);
+        }
+    }
+    changePassword = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const { newPassword } = req.body;
+            const refreshToken = req.cookies['refreshToken'];
+            const decodeToken = this.jwtService.decodeToken({ token: refreshToken });
+            if (!decodeToken) {
+                res.status(400).json({status:400, message:"No refresh token"})
+                return;
+            }
+            
+            const newPasswordChanged = await this.deliveryDriverUseCases.changePassword({ id_driver:decodeToken.user_id, newPassword });
+            if (!newPasswordChanged) {
+                res.status(400).json({ message: "Error changing password", status: 400 })
+                return;
+            }
+            res.status(200).json({ status: 200, message: "Password changed" });
+        } catch (error) {
+            next(error);
+        }
+    }
+    deleteDriver = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const refreshToken = req.cookies['refreshToken'];
+            const decodeToken = this.jwtService.decodeToken({ token: refreshToken });
+            if (!decodeToken) {
+                res.status(400).json({status:400, message:"No refresh token"})
+                return;
+            }
+            const driverDeleted = await this.deliveryDriverUseCases.deleteAccount({ id_driver:decodeToken.user_id });
+            if (!driverDeleted) {
+                res.status(400).json({ message: "Error deleting user", status: 400 });
+            }
+            res.status(200).json({ status: 200, message: "User deleted" })
+        } catch (error) {
+            next(error)
+        }
+    }
+    updateDriverDetails = async (req: Request, res: Response, next: NextFunction) => {
+        const refreshToken = req.cookies.refreshToken;
+        const payload = this.jwtService.decodeToken({ token: refreshToken });
+        try {
+            const deliveryDriver = await this.deliveryDriverUseCases.updateDriverDetails({ ...req.body, id_driver: payload?.user_id })
+            if (!deliveryDriver) {
+                res.status(400).json({ status: 400, message: "Customer no updated" });
+            }
+            res.status(200).json({ delivery_driver: deliveryDriver, status: 200, message: "User updated" });
         } catch (error) {
             next(error);
         }

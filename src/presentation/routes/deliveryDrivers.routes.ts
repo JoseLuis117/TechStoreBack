@@ -23,6 +23,12 @@ export class DeliveryDriversRoutes {
         routes.get('/api/delivery-driver/verify-account', deliveryDriversController.verifyAccount)
         routes.post('/api/delivery-driver/login', deliveryDriversController.login);
         routes.get('/api/delivery-driver/orders', [validateTokenCustomer, validateRolDriver], deliveryDriversController.getOrders)
+        routes.get('/api/delivery-driver/orders/status', [validateTokenCustomer, validateRolDriver], deliveryDriversController.findAllOrderStatus)
+        routes.patch('/api/delivery-driver/order/status', [validateTokenCustomer, validateRolDriver], deliveryDriversController.confirmDelivery)
+        
+        routes.patch('/api/delivery-drivers/password',[validateTokenCustomer, validateRolDriver], deliveryDriversController.changePassword);
+        routes.delete('/api/delivery-driver', [validateTokenCustomer, validateRolDriver], deliveryDriversController.deleteDriver);
+        routes.patch('/api/delivery-driver', [validateTokenCustomer, validateRolDriver], deliveryDriversController.updateDriverDetails);
         return routes;
     }
 }
